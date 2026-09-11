@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>BPS PPU — Ekosistem Digital Statistik Penajam Paser Utara</title>
+<title>Dashboard Eksekutif BPS PPU — Visualisasi Data Interaktif Kabupaten PPU</title>
 <link rel="icon" href="/img/bps_icon.png" type="image/png">
 
 <!-- Preconnect & DNS-Prefetch Looker Studio agar koneksi jaringan lebih cepat -->
@@ -11,7 +11,7 @@
 <link rel="dns-prefetch" href="https://datastudio.google.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
 
 <style>
 /* ── VARIABEL GRAND DESIGN BPS PPU ── */
@@ -34,229 +34,201 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+html, body {
+  height: 100%;
+}
 body {
-  font-family: var(--sans); background: var(--paper); color: var(--ink); overflow-x: hidden;
+  font-family: var(--sans);
+  background: var(--paper);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
 
-/* ── NAV ── */
-nav {
-  position: fixed; top: 0; left: 0; right: 0; z-index: 200; display: flex; align-items: center; justify-content: space-between; padding: 0 48px; height: 64px; background: rgba(247,243,236,.93); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border);
-}
-.logo { display: flex; align-items: center; gap: 10px; cursor: pointer; text-decoration: none; }
-.logo-badge {
-  width: 32px; height: 32px; background: var(--green); border-radius: 6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-}
-.logo-badge svg { width: 18px; height: 18px; }
-.logo-text { font-family: var(--serif); font-size: 18px; color: var(--ink); letter-spacing: -.2px; line-height: 1.2; }
-.logo-text span { color: var(--green); }
-.logo-sub { font-family: var(--mono); font-size: 9px; color: var(--muted); letter-spacing: .05em; display: block; text-transform: uppercase; }
-
-.nav-links { display: flex; gap: 28px; list-style: none; }
-.nav-links a { font-size: 13px; color: var(--muted); cursor: pointer; transition: color .2s; padding: 4px 0; text-decoration: none; }
-.nav-links a:hover { color: var(--ink); border-bottom: 1.5px solid var(--green); }
-
-.nav-cta {
-  background: var(--ink); color: var(--paper); border: none; border-radius: 100px; padding: 9px 22px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: var(--sans); transition: background .2s; text-decoration: none;
-}
-.nav-cta:hover { background: var(--green); }
-
-.nav-hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; padding: 4px; background: none; border: none; }
-.nav-hamburger span { display: block; width: 22px; height: 2px; background: var(--ink); border-radius: 2px; transition: all .25s; }
-.nav-hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-.nav-hamburger.open span:nth-child(2) { opacity: 0; }
-.nav-hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-.nav-mobile-menu {
-  display: none; position: fixed; top: 64px; left: 0; right: 0; background: rgba(247,243,236,.97); backdrop-filter: blur(16px); border-bottom: 1px solid var(--border); z-index: 199; flex-direction: column; padding: 16px 24px 24px;
-}
-.nav-mobile-menu.open { display: flex; }
-.nav-mobile-item { font-size: 16px; color: var(--muted); padding: 12px 0; cursor: pointer; border-bottom: 1px solid var(--border); transition: color .15s; text-decoration: none; }
-.nav-mobile-item:hover { color: var(--ink); }
-
-/* ── HERO ── */
-.hero { display: grid; grid-template-columns: 1fr 1fr; min-height: 100vh; padding-top: 64px; }
-.hero-l { display: flex; flex-direction: column; justify-content: center; padding: 72px 56px 72px 80px; background: var(--paper); }
-.eyebrow { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11px; color: var(--green); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 28px; }
-.eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green-b); animation: blink 2s ease-in-out infinite; }
-@keyframes blink { 0%,100% {opacity:1} 50% {opacity:.3} }
-
-.hero-l h1 { font-family: var(--serif); font-size: clamp(36px, 3.8vw, 56px); line-height: 1.1; letter-spacing: -1.5px; margin-bottom: 22px; }
-.hero-l h1 em { color: var(--green); font-style: italic; }
-.hero-l h1 .hl { position: relative; display: inline-block; }
-.hero-l h1 .hl::after { content: ''; position: absolute; bottom: 2px; left: 0; right: 0; height: 3px; background: var(--amber); border-radius: 2px; animation: uline .8s .5s ease both; }
-@keyframes uline { from {transform:scaleX(0);transform-origin:left} to {transform:scaleX(1);transform-origin:left} }
-
-.hero-desc { font-size: 16px; font-weight: 300; line-height: 1.75; color: var(--muted); max-width: 440px; margin-bottom: 36px; }
-
-.hero-search-box { background: #fff; border: 1.5px solid var(--border); border-radius: 16px; padding: 6px; box-shadow: 0 4px 28px rgba(26,24,20,.07); transition: border-color .2s, box-shadow .2s; margin-bottom: 0; }
-.hero-search-box:focus-within { border-color: var(--green); box-shadow: 0 4px 28px rgba(29,122,85,.13); }
-.hero-search-inner { display: flex; align-items: center; gap: 10px; padding: 8px 14px 12px 16px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
-.hero-search-input { flex: 1; border: none; outline: none; font-family: var(--sans); font-size: 14px; color: var(--ink); background: transparent; }
-.hero-search-input::placeholder { color: #bbb; }
-.hero-search-btn { background: var(--green); color: #fff; border: none; border-radius: 10px; padding: 9px 20px; font-size: 13px; font-weight: 500; cursor: pointer; font-family: var(--sans); transition: background .2s; white-space: nowrap; flex-shrink: 0; }
-.hero-search-btn:hover { background: #155e3f; }
-
-.hero-search-chips { display: flex; gap: 6px; padding: 0 8px 6px; flex-wrap: wrap; }
-.hero-chip { font-family: var(--mono); font-size: 11px; color: var(--muted); background: var(--paper2); border: none; border-radius: 100px; padding: 5px 12px; cursor: pointer; transition: all .15s; }
-.hero-chip:hover { background: var(--green-p); color: var(--green); }
-
-.hero-btns { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
-.btn-primary { background: var(--green); color: #fff; border: none; border-radius: 100px; padding: 13px 28px; font-size: 14px; font-weight: 500; cursor: pointer; font-family: var(--sans); transition: background .2s; text-decoration: none; display: inline-block;}
-.btn-primary:hover { background: #155e3f; }
-.btn-secondary { background: transparent; color: var(--ink); border: 1.5px solid var(--border); border-radius: 100px; padding: 12px 24px; font-size: 14px; cursor: pointer; font-family: var(--sans); transition: all .2s; text-decoration: none; display: inline-block;}
-.btn-secondary:hover { border-color: var(--green); color: var(--green); }
-
-.hero-trust { display: flex; align-items: center; gap: 16px; margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
-.trust-lbl { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
-.trust-badges { display: flex; gap: 10px; flex-wrap: wrap; }
-.trust-b { font-family: var(--mono); font-size: 10px; color: var(--green); background: var(--green-p); padding: 4px 10px; border-radius: 100px; }
-
-/* HERO RIGHT */
-.hero-r { background: var(--ink); display: flex; flex-direction: column; justify-content: center; padding: 64px; position: relative; overflow: hidden; }
-.hero-r::before { content: ''; position: absolute; top: -80px; right: -80px; width: 300px; height: 300px; border-radius: 50%; background: rgba(34,201,122,.06); }
-.hero-r::after { content: ''; position: absolute; bottom: -60px; left: -60px; width: 220px; height: 220px; border-radius: 50%; background: rgba(232,160,32,.05); }
-
-.ikn-badge {
-  display: inline-flex;
+/* ── HEADER NAVIGASI ── */
+header {
+  height: 64px;
+  background: rgba(247,243,236,.96);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
   align-items: center;
-  gap: 8px;
-  background: rgba(232,160,32,.12);
-  border: 1px solid rgba(232,160,32,.25);
-  border-radius: 100px;
-  padding: 6px 14px;
-  font-family: var(--mono);
-  font-size: 10px;
-  color: var(--amber);
-  letter-spacing: .06em;
-  margin-bottom: 20px;
-  position: relative;
-  z-index: 1;
+  justify-content: space-between;
+  padding: 0 36px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
 }
-.ikn-badge svg { flex-shrink: 0; }
-
-.stat-main { background: rgba(255,255,255,.04); border: 1px solid rgba(34,201,122,.2); border-radius: 16px; padding: 24px 28px; margin-bottom: 14px; position: relative; z-index: 1; transition: background .2s; }
-.stat-main:hover { background: rgba(34,201,122,.08); }
-.stat-ey { font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,.35); letter-spacing: .07em; text-transform: uppercase; margin-bottom: 10px; }
-.stat-n { font-family: var(--serif); font-size: 52px; font-weight: 700; color: var(--green-b); line-height: 1; margin-bottom: 6px; letter-spacing: -1px; }
-.stat-d { font-size: 13px; color: rgba(255,255,255,.5); line-height: 1.5; margin-bottom: 12px; }
-.stat-warn { background: rgba(232,160,32,.12); border: 1px solid rgba(232,160,32,.2); border-radius: 8px; padding: 10px 12px; font-size: 12px; color: rgba(232,160,32,.9); line-height: 1.55; }
-.stat-warn strong { color: var(--amber); }
-.stat-src { margin-top: 10px; font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,.2); letter-spacing: .04em; }
-.stat-src span { color: rgba(34,201,122,.55); }
-
-.stat-mini-row { display: flex; gap: 10px; position: relative; z-index: 1; }
-.stat-mini { flex: 1; background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.07); border-radius: 12px; padding: 14px; transition: border-color .2s; }
-.stat-mini:hover { border-color: rgba(255,255,255,.15); }
-.stat-mini-n { font-family: var(--serif); font-size: 22px; font-weight: 700; color: #fff; margin-bottom: 4px; }
-.stat-mini-l { font-size: 11px; color: rgba(255,255,255,.3); line-height: 1.4; }
-
-/* ── TICKER ── */
-.ticker { background: var(--ink); padding: 11px 0; overflow: hidden; border-top: 1px solid rgba(255,255,255,.05); border-bottom: 1px solid rgba(255,255,255,.05); }
-.ticker-track { display: flex; animation: tick 40s linear infinite; white-space: nowrap; }
-.ticker-item { display: inline-flex; align-items: center; gap: 8px; padding: 0 28px; font-family: var(--mono); font-size: 11.5px; color: rgba(255,255,255,.35); border-right: 1px solid rgba(255,255,255,.07); }
-.tv { color: var(--green-b); font-weight: 500; }
-.tu { color: #4ade80; }
-.td-t { color: #f87171; }
-@keyframes tick { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-
-/* ── INSIGHT STATISTIK ── */
-.insight-sec { padding: 80px 80px; }
-.sec-hd { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 48px; }
-.sec-tag { font-family: var(--mono); font-size: 11px; color: var(--green); letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px; }
-.sec-title { font-family: var(--serif); font-size: 40px; line-height: 1.15; letter-spacing: -.6px; }
-.sec-title em { font-style: italic; color: var(--green); }
-.sec-sub { font-size: 14px; color: var(--muted); max-width: 280px; text-align: right; line-height: 1.65; }
-
-.insight-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
-.insight-grid-2 { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
-
-.ic { background: #fff; border-radius: 20px; padding: 28px; border: 1px solid var(--border); transition: transform .2s, border-color .2s, box-shadow .2s; position: relative; overflow: hidden; }
-.ic:hover { transform: translateY(-3px); border-color: var(--green); box-shadow: 0 8px 32px rgba(29,122,85,.1); }
-.ic.dark { background: var(--ink); }
-.ic.amb { background: var(--amber-p); }
-.ic.cor { background: var(--coral-p); }
-.ic.grn { background: var(--green-p); }
-
-.ic-num { font-family: var(--mono); font-size: 10px; color: var(--muted); letter-spacing: .06em; margin-bottom: 16px; }
-.ic.dark .ic-num { color: rgba(255,255,255,.25); }
-
-/* Unified Icon Styling */
-.ic-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.logo-badge {
+  width: 34px;
+  height: 34px;
+  background: var(--green);
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 16px;
   flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(29,122,85,.25);
 }
-.ic-icon svg { width: 22px; height: 22px; }
+.logo-badge svg { width: 18px; height: 18px; }
+.logo-titles { display: flex; flex-direction: column; }
+.logo-main {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -.2px;
+  line-height: 1.1;
+}
+.logo-main span { color: var(--green); }
+.logo-sub {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--muted);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
 
-.ico-ink { background: var(--ink); color: #fff; }
-.ico-g { background: var(--green); color: #fff; }
-.ico-a { background: var(--amber); color: #fff; }
-.ico-c { background: var(--coral); color: #fff; }
-.ico-w { background: rgba(255,255,255,.1); color: var(--green-b); }
-
-.ic-title { font-family: var(--serif); font-size: 19px; color: var(--ink); margin-bottom: 8px; line-height: 1.2; }
-.ic.dark .ic-title { color: #fff; }
-.ic.amb .ic-title { color: #7a4f10; }
-.ic.cor .ic-title { color: #7a2e1e; }
-.ic.grn .ic-title { color: #0f4028; }
-
-.ic-desc { font-size: 13px; color: var(--muted); line-height: 1.65; }
-.ic.dark .ic-desc { color: rgba(255,255,255,.4); }
-.ic.amb .ic-desc { color: #9a6520; }
-.ic.cor .ic-desc { color: #8a3828; }
-.ic.grn .ic-desc { color: #1a5e3a; }
-
-.ic-big { font-family: var(--serif); font-size: 48px; font-weight: 700; color: var(--green-b); line-height: 1; margin-top: 16px; }
-.ic-insight { margin-top: 20px; background: rgba(255,255,255,.06); border-radius: 10px; padding: 14px; font-size: 12.5px; line-height: 1.6; }
-.ic-insight .lbl { font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,.3); letter-spacing: .06em; margin-bottom: 6px; }
-.ic-insight .val { color: var(--green-b); font-weight: 500; }
-
-.ic-chart { margin-top: 16px; }
-.ic-bars { display: flex; flex-direction: column; gap: 6px; }
-.ic-bar-row { display: flex; align-items: center; gap: 8px; }
-.ic-bar-lbl { font-family: var(--mono); font-size: 10px; color: var(--muted); width: 100px; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ic-bar-track { flex: 1; height: 7px; background: var(--paper2); border-radius: 4px; overflow: hidden; }
-.ic-bar-fill { height: 100%; background: var(--green); border-radius: 4px; }
-.ic-bar-val { font-family: var(--mono); font-size: 10px; color: var(--green); font-weight: 500; width: 36px; flex-shrink: 0; }
-
-.ic-pill-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
-.ic-pill { font-family: var(--mono); font-size: 10px; padding: 4px 10px; border-radius: 100px; border: 1px solid; cursor: default; }
-.ic-pill-g { color: var(--green); border-color: rgba(29,122,85,.3); background: transparent; }
-
-.ic-badge-row { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
-.ic-badge { font-family: var(--mono); font-size: 10px; padding: 4px 10px; border-radius: 100px; }
-.badge-ikn {
-  background: rgba(232,160,32,.15);
-  color: var(--amber);
+.header-badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  background: var(--green-p);
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 5px 12px;
+  border-radius: 100px;
+  font-weight: 500;
 }
-.badge-ikn svg { flex-shrink: 0; }
-.badge-new { background: var(--green-p); color: var(--green); }
+.header-badge svg { flex-shrink: 0; }
 
-/* ── DASHBOARD SECTION (OPTIMIZED LOOKER STUDIO EMBED) ── */
-.dashboard-sec { padding: 80px; background: var(--paper); }
-.dashboard-container {
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.btn-reload {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 7px 14px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all .2s;
+}
+.btn-reload:hover {
+  border-color: var(--green);
+  color: var(--green);
+  box-shadow: 0 2px 8px rgba(29,122,85,.1);
+}
+.btn-fullscreen {
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  border-radius: 100px;
+  padding: 8px 18px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: var(--sans);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background .2s, transform .15s;
+}
+.btn-fullscreen:hover {
+  background: var(--green);
+  transform: translateY(-1px);
+}
+
+/* ── MAIN CONTENT (FOKUS DASHBOARD) ── */
+main {
+  flex: 1;
+  padding: 28px 36px 36px;
+  display: flex;
+  flex-direction: column;
+  max-width: 1800px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.dash-header {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.dash-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--green);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dash-tag-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green-b);
+}
+.dash-title {
+  font-family: var(--serif);
+  font-size: clamp(26px, 2.5vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -.5px;
+  color: var(--ink);
+}
+.dash-title em {
+  font-style: italic;
+  color: var(--green);
+}
+.dash-desc {
+  font-size: 13.5px;
+  color: var(--muted);
+  max-width: 440px;
+  line-height: 1.55;
+  text-align: right;
+}
+
+/* ── DASHBOARD CARD & IFRAME ── */
+.dash-card {
   background: #fff;
   border: 1px solid var(--border);
   border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 10px 36px rgba(26,24,20,.06);
-  position: relative;
-  margin-top: 36px;
+  box-shadow: 0 12px 40px rgba(26,24,20,.06);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 850px;
 }
-.dashboard-toolbar {
+
+.dash-card-toolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px 24px;
+  padding: 12px 24px;
   background: #fff;
   border-bottom: 1px solid var(--border);
   font-family: var(--mono);
@@ -265,7 +237,7 @@ nav {
   flex-wrap: wrap;
   gap: 12px;
 }
-.dashboard-status {
+.dash-status {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -276,72 +248,48 @@ nav {
   background: var(--amber);
   border-radius: 50%;
   box-shadow: 0 0 0 2px rgba(232,160,32,0.25);
-  transition: background .3s, box-shadow .3s;
+  transition: all .3s;
 }
 .status-dot.active {
   background: var(--green-b);
   box-shadow: 0 0 0 2px rgba(34,201,122,0.25);
 }
 
-.dashboard-actions {
+.dash-meta {
   display: flex;
   align-items: center;
   gap: 16px;
 }
-.btn-reload-dash {
-  background: none;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 4px 10px;
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--muted);
-  cursor: pointer;
+.dash-meta span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  transition: all .2s;
-}
-.btn-reload-dash:hover {
-  border-color: var(--green);
-  color: var(--green);
-}
-.dashboard-actions a {
-  color: var(--green);
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 500;
-  transition: color .2s;
-}
-.dashboard-actions a:hover {
-  color: #155e3f;
-  text-decoration: underline;
+  gap: 5px;
 }
 
-/* Container & Skeleton Loader */
-.dashboard-iframe-wrap {
+/* Container Frame & Skeleton */
+.dash-frame-wrap {
   position: relative;
+  flex: 1;
   width: 100%;
-  height: 900px;
+  min-height: 820px;
   background: #fdfdfc;
   overflow: hidden;
 }
-.dashboard-skeleton {
+
+.dash-skeleton {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(180deg, #fdfbf7 0%, #f4ede0 100%);
+  background: linear-gradient(180deg, #fdfbf7 0%, #f5efe2 100%);
   z-index: 10;
   transition: opacity .4s ease, visibility .4s ease;
-  padding: 20px;
+  padding: 24px;
   text-align: center;
 }
-.dashboard-skeleton.hidden {
+.dash-skeleton.hidden {
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -349,31 +297,31 @@ nav {
 .skeleton-spinner {
   width: 48px;
   height: 48px;
-  border: 3px solid rgba(29,122,85,.15);
+  border: 3.5px solid rgba(29,122,85,.15);
   border-top-color: var(--green);
   border-radius: 50%;
   animation: spinLoader 0.9s linear infinite;
-  margin-bottom: 18px;
+  margin-bottom: 20px;
 }
 @keyframes spinLoader {
   to { transform: rotate(360deg); }
 }
 .skeleton-title {
   font-family: var(--serif);
-  font-size: 18px;
+  font-size: 20px;
   color: var(--ink);
   margin-bottom: 6px;
 }
 .skeleton-sub {
   font-family: var(--mono);
-  font-size: 11px;
+  font-size: 11.5px;
   color: var(--muted);
-  max-width: 320px;
-  line-height: 1.5;
+  max-width: 360px;
+  line-height: 1.6;
 }
 .skeleton-tips {
-  margin-top: 16px;
-  font-size: 12px;
+  margin-top: 18px;
+  font-size: 12.5px;
   color: var(--muted);
 }
 .skeleton-tips a {
@@ -383,670 +331,178 @@ nav {
   cursor: pointer;
 }
 
-.dashboard-iframe-wrap iframe {
+.dash-frame-wrap iframe {
   width: 100%;
   height: 100%;
+  min-height: 820px;
   border: none;
   display: block;
   opacity: 0;
   transition: opacity .5s ease;
 }
-.dashboard-iframe-wrap iframe.loaded {
+.dash-frame-wrap iframe.loaded {
   opacity: 1;
 }
 
-/* ── AI SERVICES SECTION ── */
-.ai-sec { background: var(--ink); padding: 80px; position: relative; overflow: hidden; }
-.ai-sec::before { content: 'INSIGHT'; position: absolute; right: -20px; top: 40%; transform: translateY(-50%); font-family: var(--serif); font-size: 12vw; font-weight: 700; color: rgba(255,255,255,.02); white-space: nowrap; pointer-events: none; }
-.ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 48px; position: relative; z-index: 1; }
-
-.ai-card { border-radius: 20px; padding: 32px; border: 1px solid rgba(255,255,255,.07); transition: all .2s; position: relative; overflow: hidden; text-decoration: none; display: block; }
-.ai-card.chatbot-c { background: rgba(34,201,122,.06); border-color: rgba(34,201,122,.15); }
-.ai-card.chatbot-c:hover { background: rgba(34,201,122,.1); border-color: rgba(34,201,122,.3); transform: translateY(-3px); }
-.ai-card.wa-c { background: rgba(232,160,32,.06); border-color: rgba(232,160,32,.15); }
-.ai-card.wa-c:hover { background: rgba(232,160,32,.1); border-color: rgba(232,160,32,.3); transform: translateY(-3px); }
-
-.ai-card-ico {
-  width: 52px;
-  height: 52px;
-  border-radius: 12px;
+/* ── COMPACT FOOTER ── */
+footer {
+  background: var(--ink);
+  padding: 18px 36px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  margin-bottom: 20px;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: rgba(255,255,255,.3);
   flex-shrink: 0;
 }
-.ai-card-ico svg { width: 26px; height: 26px; }
-
-.ico-chat-g { background: rgba(34,201,122,.2); color: var(--green-b); }
-.ico-wa { background: rgba(37,211,102,.15); color: #25d366; }
-
-.ai-card-domain { font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,.25); letter-spacing: .06em; margin-bottom: 8px; }
-.ai-card-title { font-family: var(--serif); font-size: 24px; color: #fff; margin-bottom: 10px; }
-.ai-card-desc { font-size: 14px; color: rgba(255,255,255,.45); line-height: 1.7; margin-bottom: 20px; }
-
-.ai-card-cta { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 500; border-radius: 100px; padding: 9px 18px; transition: all .2s; }
-.cta-green { background: var(--green); color: #fff; }
-.ai-card.chatbot-c:hover .cta-green { background: #155e3f; }
-.cta-wa { background: #25d366; color: #fff; }
-.ai-card.wa-c:hover .cta-wa { background: #1ca34e; }
-
-.ai-card-preview { margin-top: 20px; background: rgba(0,0,0,.2); border-radius: 10px; padding: 14px; font-size: 12px; }
-.prev-q { color: rgba(255,255,255,.3); font-style: italic; margin-bottom: 6px; }
-.prev-a { color: var(--green-b); font-size: 12.5px; line-height: 1.55; }
-.prev-src { font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,.2); margin-top: 6px; }
-
-/* ── HOW IT WORKS ── */
-.how-sec { padding: 80px; background: var(--paper2); }
-.how-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; margin-top: 48px; }
-.how-s { background: rgba(255,255,255,.6); border: 1px solid var(--border); padding: 28px 22px; position: relative; transition: background .2s; }
-.how-s:hover { background: #fff; }
-.how-s:first-child { border-radius: 14px 0 0 14px; }
-.how-s:last-child { border-radius: 0 14px 14px 0; }
-.how-n { font-family: var(--mono); font-size: 10px; color: var(--green); letter-spacing: .08em; margin-bottom: 14px; }
-
-.how-ico {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--green-p);
-  color: var(--green);
-  margin-bottom: 16px;
-  flex-shrink: 0;
-}
-.how-ico svg { width: 22px; height: 22px; }
-
-.how-t { font-family: var(--serif); font-size: 17px; color: var(--ink); margin-bottom: 8px; line-height: 1.2; }
-.how-d { font-size: 13px; color: var(--muted); line-height: 1.6; }
-.how-arr { position: absolute; top: 50%; right: -1px; transform: translateY(-50%); width: 16px; height: 16px; background: var(--green); clip-path: polygon(0 0, 65% 50%, 0 100%); z-index: 2; }
-.how-s:last-child .how-arr { display: none; }
-
-/* ── FOOTER ── */
-footer { background: var(--ink); padding: 28px 80px; display: flex; align-items: center; justify-content: space-between; font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,.25); }
-footer .f-logo { font-family: var(--serif); font-size: 16px; color: rgba(255,255,255,.6); font-style: italic; }
-footer span { color: rgba(34,201,122,.55); }
-.f-links { display: flex; gap: 20px; }
-.f-link { color: rgba(255,255,255,.3); cursor: pointer; transition: color .15s; text-decoration: none;}
-.f-link:hover { color: rgba(34,201,122,.7); }
-
-/* ── ANIMATION CLASS ── */
-.fi { opacity: 0; transform: translateY(20px); transition: opacity .55s ease, transform .55s ease; }
-.fi.vis { opacity: 1; transform: none; }
-
-/* ── FLOATING DEV NOTICE ── */
-.dev-notice {
-  position: fixed;
-  bottom: 24px;
-  left: 24px;
-  background: #fff;
-  border: 1px solid var(--amber);
-  border-left: 4px solid var(--amber);
-  padding: 16px 20px;
-  border-radius: 12px;
-  box-shadow: 0 12px 32px rgba(0,0,0,0.12);
-  display: flex;
-  align-items: flex-start;
-  gap: 16px;
-  z-index: 9999;
-  max-width: 400px;
-  font-family: var(--sans);
-  animation: slideUpToast 0.5s ease-out;
-}
-@keyframes slideUpToast {
-  from { opacity: 0; transform: translateY(20px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.dev-notice-ico {
-  color: var(--amber);
-  background: var(--amber-p);
-  padding: 6px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.dev-notice-text {
-  flex: 1;
-  font-size: 13px;
-  color: var(--muted);
-  line-height: 1.5;
-}
-.dev-notice-text strong {
-  display: block;
+footer .f-brand {
+  font-family: var(--serif);
   font-size: 14px;
-  margin-bottom: 4px;
-  color: #7a4f10;
-  font-weight: 700;
+  color: rgba(255,255,255,.65);
+  font-style: italic;
 }
-.dev-notice-close {
-  background: none;
-  border: none;
-  color: var(--muted);
-  cursor: pointer;
-  padding: 2px;
-  transition: color 0.2s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+footer span { color: rgba(34,201,122,.7); }
+.f-links { display: flex; gap: 20px; }
+.f-link {
+  color: rgba(255,255,255,.4);
+  text-decoration: none;
+  transition: color .15s;
 }
-.dev-notice-close:hover { color: var(--ink); }
+.f-link:hover { color: rgba(34,201,122,.9); }
 
 /* ── RESPONSIVE ── */
 @media(max-width: 1024px) {
-  nav { padding: 0 24px; }
-  .hero-l { padding: 48px 36px; }
-  .hero-r { padding: 40px 36px; }
-  .insight-sec { padding: 56px 36px; }
-  .insight-grid { grid-template-columns: 1fr 1fr; }
-  .insight-grid-2 { grid-template-columns: 1fr; }
-  .dashboard-sec { padding: 56px 36px; }
-  .dashboard-iframe-wrap { height: 750px; }
-  .ai-sec { padding: 56px 36px; }
-  .how-sec { padding: 56px 36px; }
-  .how-steps { grid-template-columns: 1fr 1fr; gap: 2px; }
-  .how-s:first-child { border-radius: 14px 0 0 0; }
-  .how-s:nth-child(2) { border-radius: 0 14px 0 0; }
-  .how-s:nth-child(3) { border-radius: 0 0 0 14px; }
-  .how-s:last-child { border-radius: 0 0 14px 14px; }
-  .how-s:nth-child(2) .how-arr, .how-s:nth-child(3) .how-arr, .how-s:last-child .how-arr { display: none; }
-  footer { padding: 24px 36px; }
+  header { padding: 0 24px; }
+  main { padding: 20px 24px 28px; }
+  .dash-desc { text-align: left; max-width: 100%; }
+  .dash-card { min-height: 750px; }
+  .dash-frame-wrap, .dash-frame-wrap iframe { min-height: 750px; }
+  footer { padding: 18px 24px; }
 }
 
 @media(max-width: 768px) {
-  nav { padding: 0 20px; height: 56px; }
-  .nav-links, .nav-cta { display: none; }
-  .nav-hamburger { display: flex; }
-  
-  .hero { grid-template-columns: 1fr; padding-top: 56px; min-height: auto; }
-  .hero-l { padding: 48px 24px 40px; }
-  .hero-r { display: none; }
-  
-  .insight-sec { padding: 48px 24px; }
-  .sec-hd { flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 32px; }
-  .sec-sub { text-align: left; max-width: 100%; }
-  .sec-title { font-size: 28px; }
-  .insight-grid { grid-template-columns: 1fr; }
-
-  .dashboard-sec { padding: 48px 24px; }
-  .dashboard-toolbar { flex-direction: column; align-items: flex-start; gap: 10px; }
-  .dashboard-iframe-wrap { height: 600px; }
-  
-  .ai-sec { padding: 48px 24px; }
-  .ai-grid { grid-template-columns: 1fr; }
-  
-  .how-sec { padding: 48px 24px; }
-  .how-steps { grid-template-columns: 1fr; }
-  .how-s { border-radius: 0 !important; }
-  .how-s:first-child { border-radius: 14px 14px 0 0 !important; }
-  .how-s:last-child { border-radius: 0 0 14px 14px !important; }
-  .how-arr { display: none !important; }
-  
-  .dev-notice { bottom: 16px; left: 16px; right: 16px; max-width: none; }
-  
-  footer { padding: 24px; flex-direction: column; gap: 12px; text-align: center; }
+  header { padding: 0 16px; height: 58px; }
+  .header-badge { display: none; }
+  main { padding: 16px 16px 24px; }
+  .dash-header { flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 16px; }
+  .dash-title { font-size: 24px; }
+  .dash-card-toolbar { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .dash-card { min-height: 620px; border-radius: 14px; }
+  .dash-frame-wrap, .dash-frame-wrap iframe { min-height: 620px; }
+  footer { padding: 18px 16px; flex-direction: column; gap: 10px; text-align: center; }
 }
 </style>
 </head>
 <body>
 
-<!-- ── NAVIGASI ── -->
-<nav>
-  <a href="#" class="logo">
+<!-- ── HEADER NAVIGASI ── -->
+<header>
+  <div class="logo-container">
     <div class="logo-badge">
       <svg viewBox="0 0 18 18" fill="none"><rect x="2" y="10" width="3" height="6" fill="white" rx="1"/><rect x="7.5" y="6" width="3" height="10" fill="white" rx="1"/><rect x="13" y="2" width="3" height="14" fill="white" rx="1"/></svg>
     </div>
-    <div>
-      <div class="logo-text">BPS <span>PPU</span></div>
+    <div class="logo-titles">
+      <div class="logo-main">BPS <span>PPU</span></div>
       <span class="logo-sub">Penajam Paser Utara</span>
     </div>
-  </a>
-  <ul class="nav-links">
-    <li><a href="#beranda" class="active">Beranda</a></li>
-    <li><a href="#insight">Insight Statistik</a></li>
-    <li><a href="#dashboard">Dashboard Interaktif</a></li>
-    <li><a href="https://searchengine.bpsppu.com" target="_blank">Cari Data</a></li>
-    <li><a href="https://halo.bpsppu.com" target="_blank">Halo BPS</a></li>
-  </ul>
-  <a href="https://chatbot.bpsppu.com" target="_blank" class="nav-cta">Tanya AI &rarr;</a>
-  <button class="nav-hamburger" id="hamburger" aria-label="Menu" onclick="toggleMenu()">
-    <span></span><span></span><span></span>
-  </button>
-</nav>
-
-<!-- ── MOBILE MENU ── -->
-<div class="nav-mobile-menu" id="mobile-menu">
-  <a href="#beranda" class="nav-mobile-item" onclick="toggleMenu()">Beranda</a>
-  <a href="#insight" class="nav-mobile-item" onclick="toggleMenu()">Insight Statistik</a>
-  <a href="#dashboard" class="nav-mobile-item" onclick="toggleMenu()">Dashboard Interaktif</a>
-  <a href="https://searchengine.bpsppu.com" target="_blank" class="nav-mobile-item">Cari Data BPS</a>
-  <a href="https://halo.bpsppu.com" target="_blank" class="nav-mobile-item">Layanan Halo BPS</a>
-  <a href="https://chatbot.bpsppu.com" target="_blank" class="nav-mobile-cta" style="text-align: center; display: block; box-sizing: border-box;">Tanya AI Sekarang &rarr;</a>
-</div>
-
-<!-- ── HERO SECTION ── -->
-<section class="hero" id="beranda">
-  <div class="hero-l">
-    <div class="eyebrow"><span class="eyebrow-dot"></span>Ekosistem Digital Statistik PPU</div>
-    <h1>Data <em>lokal</em> yang bicara<br>tentang <span class="hl">masa depan</span><br>PPU & IKN</h1>
-    <p class="hero-desc">Platform pendukung keputusan berbasis data statistik BPS Kabupaten Penajam Paser Utara. Dilengkapi AI, Insight Lintas Sektor, dan analisis kebijakan.</p>
-    
-    <!-- SEARCH FORM -->
-    <div class="hero-search-box">
-      <div class="hero-search-inner">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--muted);flex-shrink:0"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <input class="hero-search-input" id="hero-search-inp" type="text" placeholder="Cari data, publikasi, atau indikator statistik PPU..." onkeydown="if(event.key==='Enter') executeSearch()">
-        <button class="hero-search-btn" onclick="executeSearch()">Cari →</button>
-      </div>
-      <div class="hero-search-chips">
-        <span class="hero-chip" onclick="executeSearch(this.innerText)">TPT PPU 2024</span>
-        <span class="hero-chip" onclick="executeSearch(this.innerText)">kemiskinan Sepaku</span>
-        <span class="hero-chip" onclick="executeSearch(this.innerText)">PDRB konstruksi</span>
-        <span class="hero-chip" onclick="executeSearch(this.innerText)">IPM PPU</span>
-      </div>
-    </div>
-
-    <div class="hero-btns">
-      <a href="#dashboard" class="btn-primary">Buka Dashboard &darr;</a>
-      <a href="#insight" class="btn-secondary">Jelajahi Insight</a>
-      <a href="https://chatbot.bpsppu.com" target="_blank" class="btn-secondary">Tanya AI BPS</a>
-    </div>
-
-    <div class="hero-trust">
-      <span class="trust-lbl">Sumber data terverifikasi</span>
-      <div class="trust-badges">
-        <span class="trust-b">BRS Resmi</span>
-        <span class="trust-b">Publikasi BPS</span>
-        <span class="trust-b">DDA 2024</span>
-      </div>
-    </div>
   </div>
 
-  <div class="hero-r">
-    <div class="ikn-badge">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M3 10h18M5 10v11M9 10v11M15 10v11M19 10v11M12 2L2 7h20L12 2z"/></svg>
-      <span>Konteks IKN · Penajam Paser Utara</span>
-    </div>
-    <div class="stat-main">
-      <div class="stat-ey">Indeks Pembangunan Manusia · 2023</div>
-      <div class="stat-n">74,32</div>
-      <div class="stat-d">Meningkat dari 73,81 di tahun 2022. PPU menempati posisi ke-5 di Kalimantan Timur.</div>
-      <div class="stat-warn"><strong>Catatan Kebijakan:</strong> Pertumbuhan IPM harus diiringi pemerataan layanan pendidikan-kesehatan di wilayah sekitar IKN untuk menghindari disparitas daerah.</div>
-      <div class="stat-src">Sumber: <span>BPS PPU · Susenas 2023</span></div>
-    </div>
-    <div class="stat-mini-row">
-      <div class="stat-mini">
-        <div class="stat-mini-n">4,87%</div>
-        <div class="stat-mini-l">Tingkat Pengangguran Terbuka 2024</div>
-      </div>
-      <div class="stat-mini">
-        <div class="stat-mini-n">8,21%</div>
-        <div class="stat-mini-l">Pertumbuhan PDRB 2023</div>
-      </div>
-      <div class="stat-mini">
-        <div class="stat-mini-n">6,96%</div>
-        <div class="stat-mini-l">Kemiskinan 2024</div>
-      </div>
-    </div>
+  <div class="header-badge">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M3 10h18M5 10v11M9 10v11M15 10v11M19 10v11M12 2L2 7h20L12 2z"/></svg>
+    Dashboard Eksekutif IKN & PPU
   </div>
-</section>
 
-<!-- ── TICKER ── -->
-<div class="ticker">
-  <div class="ticker-track">
-    <div class="ticker-item">IPM PPU <span class="tv">74,32</span> <span class="tu">▲ +0,51</span></div>
-    <div class="ticker-item">TPT PPU <span class="tv">4,87%</span> <span class="tu">▼ -0,23</span></div>
-    <div class="ticker-item">PDRB ADHK <span class="tv">Rp 32,4T</span> <span class="tu">▲ +8,21%</span></div>
-    <div class="ticker-item">Kemiskinan <span class="tv">6,96%</span> <span class="tu">▼ -0,18</span></div>
-    <div class="ticker-item">Gini Rasio <span class="tv">0,312</span> <span class="tu">▼ -0,009</span></div>
-    <div class="ticker-item">Inflasi Balikpapan <span class="tv">2,74%</span> <span class="td-t">▲ +0,31</span></div>
-    <div class="ticker-item">NTP PPU <span class="tv">107,3</span> <span class="tu">▲ +2,1</span></div>
-    <div class="ticker-item">Penduduk 2024 <span class="tv">191.847</span></div>
-    <!-- Duplikasi untuk loop mulus -->
-    <div class="ticker-item">IPM PPU <span class="tv">74,32</span> <span class="tu">▲ +0,51</span></div>
-    <div class="ticker-item">TPT PPU <span class="tv">4,87%</span> <span class="tu">▼ -0,23</span></div>
-    <div class="ticker-item">PDRB ADHK <span class="tv">Rp 32,4T</span> <span class="tu">▲ +8,21%</span></div>
-    <div class="ticker-item">Kemiskinan <span class="tv">6,96%</span> <span class="tu">▼ -0,18</span></div>
-    <div class="ticker-item">Gini Rasio <span class="tv">0,312</span> <span class="tu">▼ -0,009</span></div>
-    <div class="ticker-item">Inflasi Balikpapan <span class="tv">2,74%</span> <span class="td-t">▲ +0,31</span></div>
-    <div class="ticker-item">NTP PPU <span class="tv">107,3</span> <span class="tu">▲ +2,1</span></div>
-    <div class="ticker-item">Penduduk 2024 <span class="tv">191.847</span></div>
+  <div class="header-actions">
+    <button class="btn-reload" onclick="reloadDashboard()" title="Muat ulang visualisasi dasbor">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+      Muat Ulang
+    </button>
+    <a href="https://datastudio.google.com/reporting/cc010f43-b583-46a8-965b-6aa383a4ea07/page/p_a4as82tw6d" target="_blank" rel="noopener noreferrer" class="btn-fullscreen">
+      Buka Layar Penuh ↗
+    </a>
   </div>
-</div>
+</header>
 
-<!-- ── INSIGHT STATISTIK ── -->
-<section class="insight-sec" id="insight">
-  <div class="sec-hd">
+<!-- ── MAIN (FOKUS DASHBOARD) ── -->
+<main>
+  <div class="dash-header">
     <div>
-      <div class="sec-tag">Insight Statistik Lintas Sektor</div>
-      <h2 class="sec-title">Data yang <em>bercerita</em><br>tentang PPU</h2>
+      <div class="dash-tag">
+        <span class="dash-tag-dot"></span>
+        Dashboard Eksekutif · Looker Studio
+      </div>
+      <h1 class="dash-title">Visualisasi Data <em>Interaktif</em> Kabupaten PPU</h1>
     </div>
-    <p class="sec-sub">Analisis kebijakan berbasis data multisektoral untuk pemangku kepentingan tingkat eksekutif.</p>
+    <p class="dash-desc">Laporan dan pemantauan indikator strategis Badan Pusat Statistik Kabupaten Penajam Paser Utara secara langsung dan terintegrasi.</p>
   </div>
 
-  <div class="insight-grid fi">
-    <div class="ic dark">
-      <div class="ic-num">01 — KETENAGAKERJAAN × PENDIDIKAN</div>
-      <div class="ic-icon ico-w">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
-      </div>
-      <h3 class="ic-title">Link & Match Tenaga Kerja Vokasi</h3>
-      <p class="ic-desc">Keterhubungan kebutuhan sektor konstruksi IKN dengan ketersediaan lulusan SMK di PPU.</p>
-      <div class="ic-big">68%</div>
-      <div class="ic-insight">
-        <div class="lbl">SARAN KEBIJAKAN</div>
-        <div class="val">Peningkatan kurikulum SMK teknik sipil & mekanikal untuk kebutuhan konstruksi IKN 2024–2029</div>
-      </div>
-      <div class="ic-badge-row">
-        <span class="ic-badge badge-ikn">
-          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M3 10h18M5 10v11M9 10v11M15 10v11M19 10v11M12 2L2 7h20L12 2z"/></svg>
-          IKN Relevan
-        </span>
-        <span class="ic-badge badge-new">Terbaru</span>
-      </div>
-    </div>
-    
-    <div class="ic amb">
-      <div class="ic-num">02 — KEMISKINAN × INFRASTRUKTUR</div>
-      <div class="ic-icon ico-a">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-      </div>
-      <h3 class="ic-title">Disparitas Wilayah Peri-Urban IKN</h3>
-      <p class="ic-desc">Analisis ketimpangan antar kecamatan di PPU menjelang relokasi ASN ke IKN.</p>
-      <div class="ic-chart">
-        <div class="ic-bars">
-          <div class="ic-bar-row"><span class="ic-bar-lbl">Sepaku</span><div class="ic-bar-track"><div class="ic-bar-fill" style="width:85%;background:var(--amber)"></div></div><span class="ic-bar-val" style="color:var(--amber)">12,4%</span></div>
-          <div class="ic-bar-row"><span class="ic-bar-lbl">Babulu</span><div class="ic-bar-track"><div class="ic-bar-fill" style="width:62%;background:var(--amber)"></div></div><span class="ic-bar-val" style="color:var(--amber)">9,1%</span></div>
-          <div class="ic-bar-row"><span class="ic-bar-lbl">Penajam</span><div class="ic-bar-track"><div class="ic-bar-fill" style="width:38%;background:var(--amber)"></div></div><span class="ic-bar-val" style="color:var(--amber)">5,6%</span></div>
-          <div class="ic-bar-row"><span class="ic-bar-lbl">Waru</span><div class="ic-bar-track"><div class="ic-bar-fill" style="width:22%;background:var(--amber)"></div></div><span class="ic-bar-val" style="color:var(--amber)">3,2%</span></div>
-        </div>
-      </div>
-    </div>
-    
-    <div class="ic grn">
-      <div class="ic-num">03 — PDRB × INVESTASI</div>
-      <div class="ic-icon ico-g">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>
-      </div>
-      <h3 class="ic-title">Potensi Ekonomi Sektor Hilir</h3>
-      <p class="ic-desc">Kontribusi sektor konstruksi terhadap PDRB dan proyeksi pertumbuhan pasca-IKN.</p>
-      <div class="ic-pill-row">
-        <span class="ic-pill ic-pill-g">Konstruksi</span>
-        <span class="ic-pill ic-pill-g">Pertambangan</span>
-        <span class="ic-pill ic-pill-g">Perdagangan</span>
-      </div>
-    </div>
-  </div>
-
-  <div class="insight-grid-2 fi" style="transition-delay:.1s">
-    <div class="ic">
-      <div class="ic-num">04 — PERTANIAN × KETAHANAN PANGAN</div>
-      <div class="ic-icon ico-ink">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 22h20"/><path d="M12 10v12"/><path d="M12 10a5 5 0 0 1 5-5c2 0 4 1 5 3a5 5 0 0 1-5 5 5 5 0 0 1-5-3z"/><path d="M12 14a5 5 0 0 0-5-5c-2 0-4 1-5 3a5 5 0 0 0 5 5 5 5 0 0 0 5-3z"/></svg>
-      </div>
-      <h3 class="ic-title">Ketahanan Pangan PPU di Era IKN</h3>
-      <p class="ic-desc">Dampak alih fungsi lahan pertanian terhadap produksi padi komoditas pangan lokal di Sepaku dan Babulu.</p>
-      <div class="ic-chart" style="margin-top:16px">
-        <div class="ic-bars">
-          <div class="ic-bar-row"><span class="ic-bar-lbl">Produksi 2021</span><div class="ic-bar-track"><div class="ic-bar-fill" style="width:100%"></div></div><span class="ic-bar-val">47.821 t</span></div>
-          <div class="ic-bar-row"><span class="ic-bar-lbl">Produksi 2022</span><div class="ic-bar-track"><div class="ic-bar-fill" style="width:89%"></div></div><span class="ic-bar-val">42.580 t</span></div>
-          <div class="ic-bar-row"><span class="ic-bar-lbl">Produksi 2023</span><div class="ic-bar-track"><div class="ic-bar-fill" style="width:76%"></div></div><span class="ic-bar-val">36.190 t</span></div>
-        </div>
-      </div>
-    </div>
-    
-    <div class="ic cor">
-      <div class="ic-num">05 — KEPENDUDUKAN × MIGRASI</div>
-      <div class="ic-icon ico-c">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-      </div>
-      <h3 class="ic-title">Proyeksi Migrasi ASN</h3>
-      <p class="ic-desc">Estimasi beban layanan kesehatan PPU pasca arus masuk ASN IKN.</p>
-      <div class="ic-big" style="color:var(--coral)">+47K</div>
-      <p style="font-size:12px;color:#8a3828;margin-top:4px;line-height:1.5">Tambahan penduduk proyeksi 2025–2030.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ── DASHBOARD INTERAKTIF SECTION (OPTIMIZED) ── -->
-<section class="dashboard-sec" id="dashboard">
-  <div class="sec-hd">
-    <div>
-      <div class="sec-tag">Dashboard Eksekutif · Looker Studio</div>
-      <h2 class="sec-title">Visualisasi Data <em>Interaktif</em><br>Kabupaten PPU</h2>
-    </div>
-    <p class="sec-sub">Laporan dan pemantauan indikator strategis secara langsung yang diperbarui secara berkala.</p>
-  </div>
-
-  <div class="dashboard-container fi">
-    <div class="dashboard-toolbar">
-      <div class="dashboard-status">
+  <div class="dash-card">
+    <div class="dash-card-toolbar">
+      <div class="dash-status">
         <span class="status-dot" id="dashStatusDot"></span>
-        <span id="dashStatusText">Menyiapkan koneksi Looker Studio...</span>
+        <span id="dashStatusText">Menghubungkan ke Google Looker Studio BPS PPU...</span>
       </div>
-      <div class="dashboard-actions">
-        <button class="btn-reload-dash" onclick="reloadDashboard()" title="Muat ulang laporan jika melambat">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
-          Muat Ulang
-        </button>
-        <a href="https://datastudio.google.com/reporting/cc010f43-b583-46a8-965b-6aa383a4ea07/page/p_a4as82tw6d" target="_blank" rel="noopener noreferrer">
-          Buka Layar Penuh ↗
-        </a>
+      <div class="dash-meta">
+        <span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Pembaruan Real-Time
+        </span>
       </div>
     </div>
-    
-    <div class="dashboard-iframe-wrap" id="dashboardWrap">
+
+    <div class="dash-frame-wrap" id="dashboardWrap">
       <!-- SKELETON LOADER ANIMASI -->
-      <div class="dashboard-skeleton" id="dashboardSkeleton">
+      <div class="dash-skeleton" id="dashboardSkeleton">
         <div class="skeleton-spinner"></div>
         <div class="skeleton-title">Memuat Dashboard Statistik PPU...</div>
-        <div class="skeleton-sub">Mengambil agregasi data dan visualisasi dari Google Looker Studio</div>
+        <div class="skeleton-sub">Mengunduh komponen grafik dan data indikator strategis dari Google Looker Studio</div>
         <div class="skeleton-tips">
-          Jika terasa terlalu lama, Anda juga dapat <a href="https://datastudio.google.com/reporting/cc010f43-b583-46a8-965b-6aa383a4ea07/page/p_a4as82tw6d" target="_blank">membuka versi langsung di tab baru</a>.
+          Butuh akses penuh tanpa batas frame? Anda dapat <a href="https://datastudio.google.com/reporting/cc010f43-b583-46a8-965b-6aa383a4ea07/page/p_a4as82tw6d" target="_blank">membuka versi mandiri di tab baru</a>.
         </div>
       </div>
-      
-      <!-- IFRAME DENGAN DATA-SRC UNTUK LAZY LOAD CERDAS -->
+
+      <!-- IFRAME LANGSUNG LOAD KARENA FOKUS UTAMA HALAMAN -->
       <iframe 
         id="dashboardIframe"
-        data-src="https://datastudio.google.com/embed/reporting/cc010f43-b583-46a8-965b-6aa383a4ea07/page/p_a4as82tw6d" 
+        src="https://datastudio.google.com/embed/reporting/cc010f43-b583-46a8-965b-6aa383a4ea07/page/p_a4as82tw6d" 
         frameborder="0" 
         allowfullscreen 
-        loading="lazy"
         sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox">
       </iframe>
     </div>
   </div>
-</section>
+</main>
 
-<!-- ── AI SERVICES SECTION ── -->
-<section class="ai-sec">
-  <div class="sec-tag" style="color:rgba(34,201,122,.7);position:relative;z-index:1">Ekosistem AI BPS PPU</div>
-  <h2 class="sec-title" style="color:#fff;position:relative;z-index:1">Dua jalur menuju<br><em>jawaban berbasis data</em></h2>
-  
-  <div class="ai-grid fi">
-    <!-- Chatbot AI -->
-    <a href="https://chatbot.bpsppu.com" target="_blank" class="ai-card chatbot-c">
-      <div class="ai-card-ico ico-chat-g">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg>
-      </div>
-      <div class="ai-card-domain">chatbot.bpsppu.com</div>
-      <h3 class="ai-card-title">AI Chat BPS PPU</h3>
-      <p class="ai-card-desc">Tanya apapun tentang statistik PPU dengan bahasa sehari-hari. Mesin RAG kami mencari dari ribuan publikasi dan menjawab dengan presisi.</p>
-      <div class="ai-card-cta cta-green">Mulai chat interaktif &rarr;</div>
-      <div class="ai-card-preview">
-        <div class="prev-q">"Berapa TPT kecamatan Sepaku terakhir?"</div>
-        <div class="prev-a">TPT Sepaku per Agustus 2024 adalah 5,23%, lebih tinggi dari rata-rata PPU. Ini terkait migrasi pencari kerja konstruksi IKN yang belum terserap...</div>
-      </div>
-    </a>
-    
-    <!-- Halo WhatsApp -->
-    <a href="https://halo.bpsppu.com" target="_blank" class="ai-card wa-c">
-      <div class="ai-card-ico ico-wa">
-        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
-      </div>
-      <div class="ai-card-domain">halo.bpsppu.com · WhatsApp</div>
-      <h3 class="ai-card-title">Halo BPS PPU</h3>
-      <p class="ai-card-desc">Akses layanan administrasi dan data langsung dari WhatsApp Anda. Cepat, otomatis, dan tersedia 24 jam sehari.</p>
-      <div class="ai-card-cta cta-wa">Buka layanan WhatsApp &rarr;</div>
-      <div class="ai-card-preview">
-        <div class="prev-q">"Berapa jumlah penduduk PPU?"</div>
-        <div class="prev-a">Penduduk PPU tahun 2024: 191.847 jiwa. Laju pertumbuhan 2,14% dibanding 2023 — lebih tinggi dari rata-rata Kaltim.</div>
-      </div>
-    </a>
-  </div>
-</section>
-
-<!-- ── HOW IT WORKS ── -->
-<section class="how-sec">
-  <div class="sec-tag">Cara kerja ekosistem</div>
-  <h2 class="sec-title">Dari pertanyaan ke <em>kebijakan</em></h2>
-  <div class="how-steps fi">
-    <div class="how-s">
-      <div class="how-n">01 — INPUT</div>
-      <div class="how-ico">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-      </div>
-      <h3 class="how-t">Ajukan Pertanyaan</h3>
-      <p class="how-d">Via web chat atau WhatsApp, dalam bahasa Indonesia sehari-hari.</p>
-      <div class="how-arr"></div>
-    </div>
-    <div class="how-s">
-      <div class="how-n">02 — RETRIEVAL</div>
-      <div class="how-ico">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      </div>
-      <h3 class="how-t">RAG Search</h3>
-      <p class="how-d">Mesin AI mencari konteks dari Vector Database BPS PPU.</p>
-      <div class="how-arr"></div>
-    </div>
-    <div class="how-s">
-      <div class="how-n">03 — GENERATION</div>
-      <div class="how-ico">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-      </div>
-      <h3 class="how-t">Sintesis Jawaban</h3>
-      <p class="how-d">Sistem merangkum jawaban akurat bersumber publikasi BRS.</p>
-      <div class="how-arr"></div>
-    </div>
-    <div class="how-s">
-      <div class="how-n">04 — INSIGHT</div>
-      <div class="how-ico">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="15" y2="16"/></svg>
-      </div>
-      <h3 class="how-t">Saran Kebijakan</h3>
-      <p class="how-d">Data ditransformasi menjadi narasi kebijakan untuk pemangku kepentingan.</p>
-    </div>
-  </div>
-</section>
-
-<!-- ── FOOTER ── -->
+<!-- ── COMPACT FOOTER ── -->
 <footer>
   <div>
-    <div class="f-logo">BPS PPU</div>
-    <div style="margin-top: 8px;">Badan Pusat Statistik · Kabupaten <span>Penajam Paser Utara</span></div>
+    <span class="f-brand">BPS Kabupaten Penajam Paser Utara</span>
+    &nbsp;·&nbsp; Ekosistem Digital Statistik <span>PPU & IKN</span>
   </div>
   <div class="f-links">
-    <a href="#dashboard" class="f-link">Dashboard Data</a>
-    <a href="#" class="f-link">Tentang Kami</a>
-    <a href="#" class="f-link">Publikasi BPS</a>
-    <a href="https://searchengine.bpsppu.com" target="_blank" class="f-link">Cari Data</a>
-    <a href="https://simonik.bpsppu.com" target="_blank" class="f-link">Internal Pegawai</a>
+    <a href="https://datastudio.google.com/reporting/cc010f43-b583-46a8-965b-6aa383a4ea07/page/p_a4as82tw6d" target="_blank" class="f-link">Looker Studio Langsung</a>
+    <a href="https://chatbot.bpsppu.com" target="_blank" class="f-link">Tanya AI BPS</a>
+    <a href="https://halo.bpsppu.com" target="_blank" class="f-link">Halo BPS (WhatsApp)</a>
   </div>
 </footer>
 
-<!-- ── FLOATING DEV NOTICE ── -->
-<div class="dev-notice" id="devNotice">
-  <div class="dev-notice-ico">
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-  </div>
-  <div class="dev-notice-text">
-    <strong>Status Prototipe</strong>
-    Website ini masih dalam tahap pengembangan. Data statistik yang ditampilkan saat ini hanya merupakan data simulasi (dummy) untuk keperluan desain.
-  </div>
-  <button class="dev-notice-close" onclick="document.getElementById('devNotice').style.display='none'" aria-label="Tutup pemberitahuan">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-  </button>
-</div>
-
 <script>
-// --- Menu Toggle ---
-function toggleMenu() {
-  const m = document.getElementById('mobile-menu');
-  const b = document.getElementById('hamburger');
-  m.classList.toggle('open');
-  b.classList.toggle('open');
-}
-
-// --- Search Handling ---
-function executeSearch(prefilledQuery = null) {
-  const inputEl = document.getElementById('hero-search-inp');
-  const query = prefilledQuery || inputEl.value;
-  
-  if(!query.trim()) return;
-  
-  // Arahkan browser ke subdomain search engine dengan parameter 'q'
-  window.location.href = 'https://searchengine.bpsppu.com/search?q=' + encodeURIComponent(query);
-}
-
-// --- Intersection Observer for Scroll Fade-in ---
-function observe() {
-  const io = new IntersectionObserver(entries => {
-    entries.forEach((e, i) => { 
-      if(e.isIntersecting) setTimeout(() => e.target.classList.add('vis'), i * 80); 
-    });
-  }, { threshold: 0.1 });
-  
-  document.querySelectorAll('.fi').forEach(el => io.observe(el));
-}
-
-// --- Smart Deferred Lazy Loading for Looker Studio ---
+// --- Penanganan Loading Iframe & Skeleton ---
 function initDashboard() {
-  const wrap = document.getElementById('dashboardWrap');
   const iframe = document.getElementById('dashboardIframe');
   const skeleton = document.getElementById('dashboardSkeleton');
   const statusDot = document.getElementById('dashStatusDot');
   const statusText = document.getElementById('dashStatusText');
 
-  if (!wrap || !iframe) return;
+  if (!iframe) return;
 
-  function loadIframe() {
-    const dataSrc = iframe.getAttribute('data-src');
-    if (!dataSrc || iframe.src) return;
-
-    if (statusText) statusText.innerText = 'Mengunduh dashboard...';
-
-    // Set source untuk memulai loading
-    iframe.src = dataSrc;
-
-    iframe.onload = function() {
-      // Sembunyikan skeleton dan munculkan iframe dengan fade-in
-      if (skeleton) skeleton.classList.add('hidden');
-      iframe.classList.add('loaded');
-      if (statusDot) statusDot.classList.add('active');
-      if (statusText) statusText.innerText = 'Laporan siap & terhubung (Looker Studio)';
-    };
-  }
-
-  // Gunakan IntersectionObserver dengan rootMargin 350px
-  // Iframe mulai di-fetch saat pengguna berada 350px sebelum section dashboard terlihat
-  if ('IntersectionObserver' in window) {
-    const dashObserver = new IntersectionObserver((entries, observer) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          loadIframe();
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { rootMargin: '350px 0px' });
-
-    dashObserver.observe(wrap);
-  } else {
-    // Fallback jika browser tidak support IntersectionObserver
-    loadIframe();
-  }
+  iframe.onload = function() {
+    if (skeleton) skeleton.classList.add('hidden');
+    iframe.classList.add('loaded');
+    if (statusDot) statusDot.classList.add('active');
+    if (statusText) statusText.innerText = 'Laporan terhubung & siap digunakan';
+  };
 }
 
 // --- Fungsi Manual Reload Dashboard ---
@@ -1061,20 +517,16 @@ function reloadDashboard() {
   if (skeleton) skeleton.classList.remove('hidden');
   iframe.classList.remove('loaded');
   if (statusDot) statusDot.classList.remove('active');
-  if (statusText) statusText.innerText = 'Memuat ulang dashboard...';
+  if (statusText) statusText.innerText = 'Menyinkronkan ulang data dasbor...';
 
-  const currentSrc = iframe.getAttribute('data-src');
-  // Cache busting sedikit agar request query ter-refresh
+  const currentSrc = iframe.src;
   iframe.src = '';
   setTimeout(() => {
     iframe.src = currentSrc;
   }, 150);
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  observe();
-  initDashboard();
-});
+document.addEventListener('DOMContentLoaded', initDashboard);
 </script>
 
 </body>
