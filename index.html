@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Eksekutif BPS PPU — Visualisasi Data Interaktif Kabupaten PPU</title>
+<link rel="icon" href="/img/bps_icon.png" type="image/png">
+
+<!-- Preconnect & DNS-Prefetch Looker Studio agar koneksi jaringan lebih cepat -->
+<link rel="preconnect" href="https://datastudio.google.com" crossorigin>
+<link rel="dns-prefetch" href="https://datastudio.google.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=DM+Sans:wght@300;400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+/* ── VARIABEL GRAND DESIGN BPS PPU ── */
+:root {
+  --ink: #1a1814; 
+  --paper: #f7f3ec; 
+  --paper2: #ede9e0;
+  --green: #1d7a55; 
+  --green-b: #22c97a; 
+  --green-p: #d4efe3;
+  --amber: #e8a020; 
+  --amber-p: #fdf3dc;
+  --coral: #d95f45; 
+  --coral-p: #fce8e3;
+  --muted: #7a7468; 
+  --border: rgba(26,24,20,.1);
+  --serif: 'Playfair Display', Georgia, serif;
+  --sans: 'DM Sans', system-ui, sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  height: 100%;
+}
+body {
+  font-family: var(--sans);
+  background: var(--paper);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ── HEADER NAVIGASI ── */
+header {
+  height: 64px;
+  background: rgba(247,243,236,.96);
+  backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 36px;
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.logo-container {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.logo-badge {
+  width: 34px;
+  height: 34px;
+  background: var(--green);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 8px rgba(29,122,85,.25);
+}
+.logo-badge svg { width: 18px; height: 18px; }
+.logo-titles { display: flex; flex-direction: column; }
+.logo-main {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -.2px;
+  line-height: 1.1;
+}
+.logo-main span { color: var(--green); }
+.logo-sub {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  color: var(--muted);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.header-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--green-p);
+  color: var(--green);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  padding: 5px 12px;
+  border-radius: 100px;
+  font-weight: 500;
+}
+.header-badge svg { flex-shrink: 0; }
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.btn-reload {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 100px;
+  padding: 7px 14px;
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all .2s;
+}
+.btn-reload:hover {
+  border-color: var(--green);
+  color: var(--green);
+  box-shadow: 0 2px 8px rgba(29,122,85,.1);
+}
+.btn-fullscreen {
+  background: var(--ink);
+  color: var(--paper);
+  border: none;
+  border-radius: 100px;
+  padding: 8px 18px;
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  font-family: var(--sans);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background .2s, transform .15s;
+}
+.btn-fullscreen:hover {
+  background: var(--green);
+  transform: translateY(-1px);
+}
+
+/* ── MAIN CONTENT (FOKUS DASHBOARD) ── */
+main {
+  flex: 1;
+  padding: 28px 36px 36px;
+  display: flex;
+  flex-direction: column;
+  max-width: 1800px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.dash-header {
+  margin-bottom: 20px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.dash-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--green);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dash-tag-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green-b);
+}
+.dash-title {
+  font-family: var(--serif);
+  font-size: clamp(26px, 2.5vw, 36px);
+  line-height: 1.15;
+  letter-spacing: -.5px;
+  color: var(--ink);
+}
+.dash-title em {
+  font-style: italic;
+  color: var(--green);
+}
+.dash-desc {
+  font-size: 13.5px;
+  color: var(--muted);
+  max-width: 440px;
+  line-height: 1.55;
+  text-align: right;
+}
+
+/* ── DASHBOARD CARD & IFRAME ── */
+.dash-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  overflow: hidden;
+  box-shadow: 0 12px 40px rgba(26,24,20,.06);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 850px;
+}
+
+.dash-card-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px;
+  background: #fff;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.dash-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.status-dot {
+  width: 8px;
+  height: 8px;
+  background: var(--amber);
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(232,160,32,0.25);
+  transition: all .3s;
+}
+.status-dot.active {
+  background: var(--green-b);
+  box-shadow: 0 0 0 2px rgba(34,201,122,0.25);
+}
+
+.dash-meta {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.dash-meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* Container Frame & Skeleton */
+.dash-frame-wrap {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  min-height: 820px;
+  background: #fdfdfc;
+  overflow: hidden;
+}
+
+.dash-skeleton {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, #fdfbf7 0%, #f5efe2 100%);
+  z-index: 10;
+  transition: opacity .4s ease, visibility .4s ease;
+  padding: 24px;
+  text-align: center;
+}
+.dash-skeleton.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.skeleton-spinner {
+  width: 48px;
+  height: 48px;
+  border: 3.5px solid rgba(29,122,85,.15);
+  border-top-color: var(--green);
+  border-radius: 50%;
+  animation: spinLoader 0.9s linear infinite;
+  margin-bottom: 20px;
+}
+@keyframes spinLoader {
+  to { transform: rotate(360deg); }
+}
+.skeleton-title {
+  font-family: var(--serif);
+  font-size: 20px;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.skeleton-sub {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  color: var(--muted);
+  max-width: 360px;
+  line-height: 1.6;
+}
+.skeleton-tips {
+  margin-top: 18px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.skeleton-tips a {
+  color: var(--green);
+  font-weight: 500;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.dash-frame-wrap iframe {
+  width: 100%;
+  height: 100%;
+  min-height: 820px;
+  border: none;
+  display: block;
+  opacity: 0;
+  transition: opacity .5s ease;
+}
+.dash-frame-wrap iframe.loaded {
+  opacity: 1;
+}
+
+/* ── COMPACT FOOTER ── */
+footer {
+  background: var(--ink);
+  padding: 18px 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: rgba(255,255,255,.3);
+  flex-shrink: 0;
+}
+footer .f-brand {
+  font-family: var(--serif);
+  font-size: 14px;
+  color: rgba(255,255,255,.65);
+  font-style: italic;
+}
+footer span { color: rgba(34,201,122,.7); }
+.f-links { display: flex; gap: 20px; }
+.f-link {
+  color: rgba(255,255,255,.4);
+  text-decoration: none;
+  transition: color .15s;
+}
+.f-link:hover { color: rgba(34,201,122,.9); }
+
+/* ── RESPONSIVE ── */
+@media(max-width: 1024px) {
+  header { padding: 0 24px; }
+  main { padding: 20px 24px 28px; }
+  .dash-desc { text-align: left; max-width: 100%; }
+  .dash-card { min-height: 750px; }
+  .dash-frame-wrap, .dash-frame-wrap iframe { min-height: 750px; }
+  footer { padding: 18px 24px; }
+}
+
+@media(max-width: 768px) {
+  header { padding: 0 16px; height: 58px; }
+  .header-badge { display: none; }
+  main { padding: 16px 16px 24px; }
+  .dash-header { flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 16px; }
+  .dash-title { font-size: 24px; }
+  .dash-card-toolbar { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .dash-card { min-height: 620px; border-radius: 14px; }
+  .dash-frame-wrap, .dash-frame-wrap iframe { min-height: 620px; }
+  footer { padding: 18px 16px; flex-direction: column; gap: 10px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── HEADER NAVIGASI ── -->
+<header>
+  <div class="logo-container">
+    <div class="logo-badge">
+      <svg viewBox="0 0 18 18" fill="none"><rect x="2" y="10" width="3" height="6" fill="white" rx="1"/><rect x="7.5" y="6" width="3" height="10" fill="white" rx="1"/><rect x="13" y="2" width="3" height="14" fill="white" rx="1"/></svg>
+    </div>
+    <div class="logo-titles">
+      <div class="logo-main">BPS <span>PPU</span></div>
+      <span class="logo-sub">Penajam Paser Utara</span>
+    </div>
+  </div>
+
+  <div class="header-badge">
+    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M3 10h18M5 10v11M9 10v11M15 10v11M19 10v11M12 2L2 7h20L12 2z"/></svg>
+    Dashboard Eksekutif IKN & PPU
+  </div>
+
+  <div class="header-actions">
+    <button class="btn-reload" onclick="reloadDashboard()" title="Muat ulang visualisasi dasbor">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+      Muat Ulang
+    </button>
+    <a href="https://datastudio.google.com/reporting/cc010f43-b583-46a8-965b-6aa383a4ea07/page/p_a4as82tw6d" target="_blank" rel="noopener noreferrer" class="btn-fullscreen">
+      Buka Layar Penuh ↗
+    </a>
+  </div>
+</header>
+
+<!-- ── MAIN (FOKUS DASHBOARD) ── -->
+<main>
+  <div class="dash-header">
+    <div>
+      <div class="dash-tag">
+        <span class="dash-tag-dot"></span>
+        Dashboard Eksekutif · Looker Studio
+      </div>
+      <h1 class="dash-title">Visualisasi Data <em>Interaktif</em> Kabupaten PPU</h1>
+    </div>
+    <p class="dash-desc">Laporan dan pemantauan indikator strategis Badan Pusat Statistik Kabupaten Penajam Paser Utara secara langsung dan terintegrasi.</p>
+  </div>
+
+  <div class="dash-card">
+    <div class="dash-card-toolbar">
+      <div class="dash-status">
+        <span class="status-dot" id="dashStatusDot"></span>
+        <span id="dashStatusText">Menghubungkan ke Google Looker Studio BPS PPU...</span>
+      </div>
+      <div class="dash-meta">
+        <span>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+          Pembaruan Real-Time
+        </span>
+      </div>
+    </div>
+
+    <div class="dash-frame-wrap" id="dashboardWrap">
+      <!-- SKELETON LOADER ANIMASI -->
+      <div class="dash-skeleton" id="dashboardSkeleton">
+        <div class="skeleton-spinner"></div>
+        <div class="skeleton-title">Memuat Dashboard Statistik PPU...</div>
+        <div class="skeleton-sub">Mengunduh komponen grafik dan data indikator strategis dari Google Looker Studio</div>
+        <div class="skeleton-tips">
+          Butuh akses penuh tanpa batas frame? Anda dapat <a href="https://datastudio.google.com/reporting/cc010f43-b583-46a8-965b-6aa383a4ea07/page/p_a4as82tw6d" target="_blank">membuka versi mandiri di tab baru</a>.
+        </div>
+      </div>
+
+      <!-- IFRAME LANGSUNG LOAD KARENA FOKUS UTAMA HALAMAN -->
+      <iframe 
+        id="dashboardIframe"
+        src="https://datastudio.google.com/embed/reporting/cc010f43-b583-46a8-965b-6aa383a4ea07/page/p_a4as82tw6d" 
+        frameborder="0" 
+        allowfullscreen 
+        sandbox="allow-storage-access-by-user-activation allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox">
+      </iframe>
+    </div>
+  </div>
+</main>
+
+<!-- ── COMPACT FOOTER ── -->
+<footer>
+  <div>
+    <span class="f-brand">BPS Kabupaten Penajam Paser Utara</span>
+    &nbsp;·&nbsp; Ekosistem Digital Statistik <span>PPU & IKN</span>
+  </div>
+  <div class="f-links">
+    <a href="https://datastudio.google.com/reporting/cc010f43-b583-46a8-965b-6aa383a4ea07/page/p_a4as82tw6d" target="_blank" class="f-link">Looker Studio Langsung</a>
+    <a href="https://chatbot.bpsppu.com" target="_blank" class="f-link">Tanya AI BPS</a>
+    <a href="https://halo.bpsppu.com" target="_blank" class="f-link">Halo BPS (WhatsApp)</a>
+  </div>
+</footer>
+
+<script>
+// --- Penanganan Loading Iframe & Skeleton ---
+function initDashboard() {
+  const iframe = document.getElementById('dashboardIframe');
+  const skeleton = document.getElementById('dashboardSkeleton');
+  const statusDot = document.getElementById('dashStatusDot');
+  const statusText = document.getElementById('dashStatusText');
+
+  if (!iframe) return;
+
+  iframe.onload = function() {
+    if (skeleton) skeleton.classList.add('hidden');
+    iframe.classList.add('loaded');
+    if (statusDot) statusDot.classList.add('active');
+    if (statusText) statusText.innerText = 'Laporan terhubung & siap digunakan';
+  };
+}
+
+// --- Fungsi Manual Reload Dashboard ---
+function reloadDashboard() {
+  const iframe = document.getElementById('dashboardIframe');
+  const skeleton = document.getElementById('dashboardSkeleton');
+  const statusDot = document.getElementById('dashStatusDot');
+  const statusText = document.getElementById('dashStatusText');
+
+  if (!iframe) return;
+
+  if (skeleton) skeleton.classList.remove('hidden');
+  iframe.classList.remove('loaded');
+  if (statusDot) statusDot.classList.remove('active');
+  if (statusText) statusText.innerText = 'Menyinkronkan ulang data dasbor...';
+
+  const currentSrc = iframe.src;
+  iframe.src = '';
+  setTimeout(() => {
+    iframe.src = currentSrc;
+  }, 150);
+}
+
+document.addEventListener('DOMContentLoaded', initDashboard);
+</script>
+
+</body>
+</html>
