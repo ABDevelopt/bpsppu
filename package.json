@@ -1,0 +1,22 @@
+{
+  "name": "bpsppu-portal",
+  "version": "1.0.0",
+  "description": "Portal Ekosistem Digital Statistik BPS Kabupaten Penajam Paser Utara",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "keywords": [
+    "bps",
+    "penajam-paser-utara",
+    "ikn",
+    "express",
+    "looker-studio"
+  ],
+  "author": "BPS Kabupaten Penajam Paser Utara",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}
