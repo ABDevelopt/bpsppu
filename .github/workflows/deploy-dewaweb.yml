@@ -101,10 +101,12 @@ jobs:
             shift 2
             local attempt=1
             while true; do
+              local rc=0
               if "$@"; then
                 return 0
+              else
+                rc=$?
               fi
-              local rc=$?
               if [ "$attempt" -ge "$max_attempts" ]; then
                 echo "::error::Command failed after ${max_attempts} attempts (exit ${rc})."
                 return "$rc"
