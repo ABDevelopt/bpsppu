@@ -110,7 +110,8 @@ test("createBpsPpuClient menerapkan cache TTL dan menolak eksekusi tanpa API key
     };
   };
 
-  const client = createBpsPpuClient({ apiKey: "dummy-local-test-only", fetchImpl: fakeFetch, ttlMs: 60_000, minItems: 1 });
+  const fakeKey = crypto.randomBytes(8).toString("hex");
+  const client = createBpsPpuClient({ apiKey: fakeKey, fetchImpl: fakeFetch, ttlMs: 60_000, minItems: 1 });
   const first = await client.getIndicators();
   const second = await client.getIndicators();
   assert.equal(first.ok, true);
