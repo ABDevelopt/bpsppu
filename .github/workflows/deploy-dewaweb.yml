@@ -1,0 +1,195 @@
+name: Deploy Portal BPS PPU to Dewaweb
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-dewaweb-bpsppu
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    name: Build & Deploy to Dewaweb
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Node.js 24 (matches Dewaweb nodevenv)
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Check JavaScript syntax
+        run: |
+          node --check server.js
+          node --check lib/bps-client.js
+          node --check lib/ai-insights.js
+          node --check public/app.js
+
+      - name: Run test suite
+        run: npm test
+
+      - name: Package production artifact
+        run: |
+          tar -czf deploy-bundle.tar.gz \
+            public \
+            lib \
+            server.js \
+            package.json \
+            package-lock.json
+          ls -lh deploy-bundle.tar.gz
+
+      - name: Upload and activate release on Dewaweb
+        env:
+          DEWAWEB_SSH_HOST: ${{ secrets.DEWAWEB_SSH_HOST }}
+          DEWAWEB_SSH_PORT: ${{ secrets.DEWAWEB_SSH_PORT }}
+          DEWAWEB_SSH_USER: ${{ secrets.DEWAWEB_SSH_USER }}
+          DEWAWEB_APP_DIR: ${{ secrets.DEWAWEB_APP_DIR }}
+          DEWAWEB_SSH_KEY: ${{ secrets.DEWAWEB_SSH_KEY }}
+          DEWAWEB_SSH_KNOWN_HOSTS: ${{ secrets.DEWAWEB_SSH_KNOWN_HOSTS }}
+        run: |
+          set -euo pipefail
+
+          for var in DEWAWEB_SSH_HOST DEWAWEB_SSH_PORT DEWAWEB_SSH_USER DEWAWEB_APP_DIR DEWAWEB_SSH_KEY DEWAWEB_SSH_KNOWN_HOSTS; do
+            if [ -z "${!var:-}" ]; then
+              echo "::error::Missing required GitHub Secret: $var (configure pinned SSH host key in DEWAWEB_SSH_KNOWN_HOSTS to prevent SSH MITM)"
+              exit 1
+            fi
+          done
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\n' "$DEWAWEB_SSH_KEY" > ~/.ssh/id_dewaweb
+          chmod 600 ~/.ssh/id_dewaweb
+          printf '%s\n' "$DEWAWEB_SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+          SSH_CTL="/tmp/dewaweb-ssh-ctl"
+          REMOTE_SCRIPT="$(mktemp)"
+          SSH_OPTS="-i ~/.ssh/id_dewaweb -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o BatchMode=yes -o ControlMaster=auto -o ControlPath=$SSH_CTL -o ControlPersist=60s -o ServerAliveInterval=15 -o ServerAliveCountMax=4"
+          REMOTE="${DEWAWEB_SSH_USER}@${DEWAWEB_SSH_HOST}"
+
+          cleanup() {
+            ssh -S "$SSH_CTL" -O exit "$REMOTE" 2>/dev/null || true
+            rm -f "$REMOTE_SCRIPT"
+          }
+          trap cleanup EXIT
+
+          retry_cmd() {
+            local max_attempts="$1"
+            local delay_sec="$2"
+            shift 2
+            local attempt=1
+            while true; do
+              if "$@"; then
+                return 0
+              fi
+              local rc=$?
+              if [ "$attempt" -ge "$max_attempts" ]; then
+                echo "::error::Command failed after ${max_attempts} attempts (exit ${rc})."
+                return "$rc"
+              fi
+              echo "::warning::Attempt ${attempt}/${max_attempts} failed (exit ${rc}); retrying in ${delay_sec}s..."
+              ssh -S "$SSH_CTL" -O exit "$REMOTE" 2>/dev/null || true
+              sleep "$delay_sec"
+              attempt=$((attempt + 1))
+              delay_sec=$((delay_sec * 2))
+            done
+          }
+
+          # Upload bundle to $HOME first (uses distinct filename to avoid colliding with Allstats Desk)
+          retry_cmd 3 15 scp $SSH_OPTS -P "$DEWAWEB_SSH_PORT" deploy-bundle.tar.gz "${REMOTE}:.bpsppu-deploy-bundle.tar.gz"
+
+          # Extract safely, preserve .env & node_modules symlink, install prod deps only if lockfile changed, restart Passenger
+          cat > "$REMOTE_SCRIPT" << 'EOF'
+          set -euo pipefail
+          APP_DIR="$1"
+          mkdir -p -- "$APP_DIR"
+          cd "$APP_DIR"
+
+          if [ -f "$HOME/.bpsppu-deploy-bundle.tar.gz" ]; then
+            mv -f "$HOME/.bpsppu-deploy-bundle.tar.gz" .deploy-bundle.tar.gz
+          fi
+
+          OLD_LOCK_HASH=""
+          if [ -f package-lock.json ]; then
+            OLD_LOCK_HASH="$(sha256sum package-lock.json | awk '{print $1}')"
+          fi
+
+          rm -rf .deploy-stage
+          mkdir -p .deploy-stage
+          tar -xzf .deploy-bundle.tar.gz -C .deploy-stage
+
+          # Swap public atomically
+          rm -rf public.old
+          if [ -d public ]; then
+            mv public public.old
+          fi
+          mv .deploy-stage/public public
+          rm -rf public.old
+
+          # Swap lib atomically
+          rm -rf lib.old
+          if [ -d lib ]; then
+            mv lib lib.old
+          fi
+          mv .deploy-stage/lib lib
+          rm -rf lib.old
+
+          # Update runtime entrypoint and manifests (keeps .env / .env.local untouched)
+          cp -f .deploy-stage/server.js server.js
+          cp -f .deploy-stage/package.json package.json
+          cp -f .deploy-stage/package-lock.json package-lock.json
+
+          rm -rf .deploy-stage .deploy-bundle.tar.gz
+
+          NEW_LOCK_HASH="$(sha256sum package-lock.json | awk '{print $1}')"
+          if [ "$OLD_LOCK_HASH" != "$NEW_LOCK_HASH" ] || [ ! -e node_modules ] || [ ! -d node_modules/express ]; then
+            APP_NAME="$(basename "$APP_DIR")"
+            VENV_ACTIVATE="$HOME/nodevenv/${APP_NAME}/24/bin/activate"
+            if [ ! -f "$VENV_ACTIVATE" ]; then
+              for candidate in "$HOME"/nodevenv/"${APP_NAME}"/*/bin/activate; do
+                if [ -f "$candidate" ]; then
+                  VENV_ACTIVATE="$candidate"
+                  break
+                fi
+              done
+            fi
+            if [ -f "$VENV_ACTIVATE" ]; then
+              set +u
+              # shellcheck disable=SC1090
+              source "$VENV_ACTIVATE"
+              set -u
+            fi
+            echo "Installing production dependencies inside CloudLinux nodevenv (with --ignore-scripts for security & shared-hosting stability)..."
+            UV_THREADPOOL_SIZE=2 NODE_OPTIONS="--dns-result-order=ipv4first" npm install --omit=dev --ignore-scripts --no-audit --no-fund
+          else
+            echo "package-lock.json unchanged and core deps present; skipping npm install."
+          fi
+
+          # Trigger Phusion Passenger restart on cPanel
+          mkdir -p tmp
+          touch tmp/restart.txt
+          echo "Deploy complete and Passenger restart triggered at $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+          EOF
+
+          run_remote_activate() {
+            ssh $SSH_OPTS -p "$DEWAWEB_SSH_PORT" "$REMOTE" 'bash --noprofile --norc -s' -- "$DEWAWEB_APP_DIR" < "$REMOTE_SCRIPT"
+          }
+          retry_cmd 3 15 run_remote_activate
