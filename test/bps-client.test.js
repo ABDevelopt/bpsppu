@@ -12,7 +12,7 @@ const {
   parseDynamicTrendPayload,
   createBpsPpuClient,
 } = require("../lib/bps-client");
-const { loadLocalEnv } = require("../server");
+const { loadLocalEnv } = require("../lib/load-env");
 
 test("isValidVarId hanya menerima ID angka 1..10 digit", () => {
   assert.equal(isValidVarId("419"), true);
