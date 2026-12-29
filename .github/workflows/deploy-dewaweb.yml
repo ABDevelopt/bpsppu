@@ -35,22 +35,26 @@ jobs:
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
 
-      - name: Check JavaScript syntax
-        run: |
-          node --check server.js
-          node --check lib/bps-client.js
-          node --check lib/ai-insights.js
-          node --check public/app.js
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
 
       - name: Run test suite
         run: npm test
 
+      - name: Build Next.js production bundle
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+          NEXT_PUBLIC_SITE_URL: "https://bpsppu.com"
+        run: npm run build
+
       - name: Package production artifact
         run: |
-          tar -czf deploy-bundle.tar.gz \
+          tar --exclude='.next/cache' -czf deploy-bundle.tar.gz \
+            .next \
             public \
             lib \
             server.js \
+            next.config.mjs \
             package.json \
             package-lock.json
           ls -lh deploy-bundle.tar.gz
@@ -113,7 +117,7 @@ jobs:
             done
           }
 
-          # Upload bundle to $HOME first (uses distinct filename to avoid colliding with Allstats Desk)
+          # Upload bundle to $HOME first (distinct name avoids colliding with Allstats Desk)
           retry_cmd 3 15 scp $SSH_OPTS -P "$DEWAWEB_SSH_PORT" deploy-bundle.tar.gz "${REMOTE}:.bpsppu-deploy-bundle.tar.gz"
 
           # Extract safely, preserve .env & node_modules symlink, install prod deps only if lockfile changed, restart Passenger
@@ -136,6 +140,14 @@ jobs:
           mkdir -p .deploy-stage
           tar -xzf .deploy-bundle.tar.gz -C .deploy-stage
 
+          # Swap .next atomically to minimize downtime
+          rm -rf .next.old
+          if [ -d .next ]; then
+            mv .next .next.old
+          fi
+          mv .deploy-stage/.next .next
+          rm -rf .next.old
+
           # Swap public atomically
           rm -rf public.old
           if [ -d public ]; then
@@ -152,15 +164,16 @@ jobs:
           mv .deploy-stage/lib lib
           rm -rf lib.old
 
-          # Update runtime entrypoint and manifests (keeps .env / .env.local untouched)
+          # Update runtime entrypoints and manifests (keeps .env / .env.local untouched)
           cp -f .deploy-stage/server.js server.js
+          cp -f .deploy-stage/next.config.mjs next.config.mjs
           cp -f .deploy-stage/package.json package.json
           cp -f .deploy-stage/package-lock.json package-lock.json
 
           rm -rf .deploy-stage .deploy-bundle.tar.gz
 
           NEW_LOCK_HASH="$(sha256sum package-lock.json | awk '{print $1}')"
-          if [ "$OLD_LOCK_HASH" != "$NEW_LOCK_HASH" ] || [ ! -e node_modules ] || [ ! -d node_modules/express ]; then
+          if [ "$OLD_LOCK_HASH" != "$NEW_LOCK_HASH" ] || [ ! -e node_modules ] || [ ! -d node_modules/next ]; then
             APP_NAME="$(basename "$APP_DIR")"
             VENV_ACTIVATE="$HOME/nodevenv/${APP_NAME}/24/bin/activate"
             if [ ! -f "$VENV_ACTIVATE" ]; then
@@ -178,7 +191,7 @@ jobs:
               set -u
             fi
             echo "Installing production dependencies inside CloudLinux nodevenv (with --ignore-scripts for security & shared-hosting stability)..."
-            UV_THREADPOOL_SIZE=2 NODE_OPTIONS="--dns-result-order=ipv4first" npm install --omit=dev --ignore-scripts --no-audit --no-fund
+            UV_THREADPOOL_SIZE=2 OMP_NUM_THREADS=1 NODE_OPTIONS="--dns-result-order=ipv4first" npm install --omit=dev --ignore-scripts --no-audit --no-fund
           else
             echo "package-lock.json unchanged and core deps present; skipping npm install."
           fi

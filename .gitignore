@@ -1,6 +1,13 @@
 # Node dependencies
 node_modules/
 
+# Next.js build outputs
+.next/
+out/
+next-env.d.ts
+*.tsbuildinfo
+deploy-bundle.tar.gz
+
 # Environment variables
 .env
 .env.local
@@ -15,6 +22,7 @@ yarn-error.log*
 # OS metadata
 .DS_Store
 Thumbs.db
+desktop.ini
 
 # IDE & Editor folders
 .vscode/

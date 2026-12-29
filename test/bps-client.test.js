@@ -119,14 +119,20 @@ test("createBpsPpuClient menerapkan cache TTL dan menolak eksekusi tanpa API key
   assert.equal(calls, 1);
 });
 
-test("Berkas frontend public/ bersih dari URL internal webapi, key, dan em dash", () => {
-  const publicDir = path.join(__dirname, "..", "public");
-  for (const name of ["index.html", "styles.css", "app.js"]) {
-    const content = fs.readFileSync(path.join(publicDir, name), "utf8");
-    assert.equal(/webapi\.bps\.go\.id/i.test(content), false, `${name} memuat URL webapi internal`);
-    assert.equal(/Web API BPS/i.test(content), false, `${name} memuat label Web API BPS`);
-    assert.equal(/BPS_API_KEY/.test(content), false, `${name} menyebut BPS_API_KEY`);
-    assert.equal(content.includes("\u2014"), false, `${name} mengandung em dash`);
+test("Berkas frontend Next.js bersih dari URL internal webapi, key, dan em dash", () => {
+  const rootDir = path.join(__dirname, "..");
+  const targets = [
+    path.join("src", "app", "layout.tsx"),
+    path.join("src", "app", "page.tsx"),
+    path.join("src", "app", "globals.css"),
+    path.join("src", "components", "PortalClient.tsx"),
+  ];
+  for (const rel of targets) {
+    const content = fs.readFileSync(path.join(rootDir, rel), "utf8");
+    assert.equal(/webapi\.bps\.go\.id/i.test(content), false, `${rel} memuat URL webapi internal`);
+    assert.equal(/Web API BPS/i.test(content), false, `${rel} memuat label Web API BPS`);
+    assert.equal(/BPS_API_KEY/.test(content), false, `${rel} menyebut BPS_API_KEY`);
+    assert.equal(content.includes("\u2014"), false, `${rel} mengandung em dash`);
   }
 });
 

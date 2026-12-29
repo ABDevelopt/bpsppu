@@ -1,23 +1,35 @@
 {
   "name": "bpsppu-portal",
-  "version": "1.0.0",
-  "description": "Portal Ekosistem Digital Statistik BPS Kabupaten Penajam Paser Utara",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Portal Ekosistem Digital Statistik BPS Kabupaten Penajam Paser Utara (Next.js 16 + Custom Node HTTP Server)",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
+    "dev": "next dev -H 0.0.0.0 -p 3001",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0 -p 3001",
+    "start:cpanel": "NODE_ENV=production node server.js",
+    "typecheck": "tsc --noEmit",
     "test": "node --test test/*.test.js"
   },
   "keywords": [
     "bps",
     "penajam-paser-utara",
     "ikn",
-    "express",
-    "looker-studio"
+    "nextjs",
+    "allstats-desk"
   ],
   "author": "BPS Kabupaten Penajam Paser Utara",
   "license": "ISC",
   "dependencies": {
-    "express": "^4.21.2"
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "typescript": "^5.9.0"
   }
 }
